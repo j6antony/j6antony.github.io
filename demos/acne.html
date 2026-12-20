@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.body { display: grid; grid-template-columns: 420px 1fr; gap: 18px; padding: 18px; }
+.shot { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.photo { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-hi);
+  background: radial-gradient(120% 100% at 40% 30%, #e7b99a, #c98d6c 60%, #a86f52); }
+.photo .tex { position: absolute; inset: 0; opacity: .35; background-image: radial-gradient(rgba(120,60,40,.35) 1px, transparent 1.4px); background-size: 9px 9px; }
+.spot { position: absolute; border-radius: 50%; background: radial-gradient(circle, #c4564a 0 35%, rgba(196,86,74,.4) 60%, transparent 70%); }
+.spot.c { background: radial-gradient(circle, #6b4636 0 30%, rgba(107,70,54,.3) 60%, transparent 70%); }
+.box { position: absolute; border: 2px solid var(--yellow); border-radius: 6px; opacity: 0; transform: scale(1.3); transition: .4s; }
+.box.on { opacity: 1; transform: none; }
+.box.c { border-color: var(--blue); }
+.scanline { position: absolute; left: 0; right: 0; height: 3px; top: 0; background: var(--accent); box-shadow: 0 0 20px 6px rgba(124,240,180,.5); opacity: 0; }
+.scanline.go { opacity: 1; animation: sl 1.6s ease-in-out 2 alternate; }
+@keyframes sl { to { top: calc(100% - 3px); } }
+.drop { height: 46px; border-radius: 12px; border: 1px dashed var(--line-hi); display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.res { display: grid; grid-template-rows: auto auto 1fr; gap: 14px; min-height: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card { padding: 16px 18px; }
+.card h3 { margin: 0 0 12px; font: 600 11px var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.grade { display: flex; align-items: baseline; gap: 12px; }
+.grade b { font: italic 400 46px/1 var(--serif); }
+.prob { display: grid; grid-template-columns: 78px 1fr 44px; gap: 8px; align-items: center; font: 12px var(--mono); margin: 7px 0; }
+.concern { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.concern:last-child { border: 0; }
+.routine { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.prod { padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.prod .bottle { height: 64px; border-radius: 10px; display: grid; place-items: center; }
+.prod .bottle div { width: 26px; height: 46px; border-radius: 6px 6px 8px 8px; position: relative; }
+.prod .bottle div::before { content: ""; position: absolute; top: -8px; left: 8px; width: 10px; height: 8px; border-radius: 2px; background: inherit; filter: brightness(.7); }
+.prod .step { font: 600 10px var(--mono); color: var(--muted); letter-spacing: .06em; }
+.prod .nm { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.prod .why { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.foot { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><i></i><i></i><i></i><div class="url">localhost:3000/scan</div><span class="brand">DermaScan</span></div>
+  <div class="body">
+    <div class="panel shot">
+      <div class="photo" id="photo">
+        <div class="tex"></div>
+        <div class="spot" style="left:28%;top:34%;width:22px;height:22px"></div>
+        <div class="spot" style="left:60%;top:40%;width:18px;height:18px"></div>
+        <div class="spot" style="left:46%;top:62%;width:24px;height:24px"></div>
+        <div class="spot c" style="left:36%;top:22%;width:10px;height:10px"></div>
+        <div class="spot c" style="left:66%;top:24%;width:9px;height:9px"></div>
+        <div class="spot c" style="left:54%;top:30%;width:8px;height:8px"></div>
+        <div class="box" style="left:26%;top:32%;width:34px;height:34px"></div>
+        <div class="box" style="left:58%;top:38%;width:30px;height:30px"></div>
+        <div class="box" style="left:44%;top:60%;width:36px;height:36px"></div>
+        <div class="box c" style="left:33%;top:19%;width:22px;height:22px"></div>
+        <div class="box c" style="left:63.5%;top:21%;width:20px;height:20px"></div>
+        <div class="box c" style="left:51.5%;top:27.5%;width:18px;height:18px"></div>
+        <div class="scanline" id="scan"></div>
+      </div>
+      <div class="drop" id="drop"><span id="dropt">cheek_left.jpg · 1.2 MB</span></div>
+      <button class="btn" id="go" style="justify-content:center">Analyze skin</button>
+      <div class="mono muted" style="font-size:11px;text-align:center">Not medical advice · see a dermatologist for persistent acne</div>
+    </div>
+    <div class="res">
+      <div class="row2">
+        <div class="panel card hide" id="g">
+          <h3>Severity grade</h3>
+          <div class="grade"><b id="gr">Moderate</b><span class="chip w">grade 2 · scale 0–3</span></div>
+          <div class="prob">clear<div class="bar-track"><div class="bar-fill" data-w="4"></div></div><span>0.04</span></div>
+          <div class="prob">mild<div class="bar-track"><div class="bar-fill" data-w="17"></div></div><span>0.17</span></div>
+          <div class="prob">moderate<div class="bar-track"><div class="bar-fill" data-w="71" style="background:var(--warm)"></div></div><span>0.71</span></div>
+          <div class="prob">severe<div class="bar-track"><div class="bar-fill" data-w="8"></div></div><span>0.08</span></div>
+        </div>
+        <div class="panel card hide" id="c">
+          <h3>Concerns detected</h3>
+          <div class="concern"><span><span style="color:var(--yellow)">■</span> Inflammatory papules</span><span class="chip">×3</span></div>
+          <div class="concern"><span><span style="color:var(--blue)">■</span> Closed comedones</span><span class="chip">×3</span></div>
+          <div class="concern"><span>Redness / irritation</span><span class="chip w">medium</span></div>
+          <div class="concern"><span>Oiliness (T-zone)</span><span class="chip">low</span></div>
+        </div>
+      </div>
+      <div class="panel card hide" id="r">
+        <h3>Suggested routine · based on grade + concerns</h3>
+        <div class="routine">
+          <div class="prod hide"><div class="bottle" style="background:rgba(138,180,255,.1)"><div style="background:#8ab4ff"></div></div><span class="step">AM/PM · CLEANSE</span><span class="nm">Benzoyl peroxide 2.5% wash</span><span class="why">Reduces acne bacteria on inflamed papules</span></div>
+          <div class="prod hide"><div class="bottle" style="background:rgba(124,240,180,.1)"><div style="background:#7cf0b4"></div></div><span class="step">PM · TREAT</span><span class="nm">Adapalene 0.1% gel</span><span class="why">Retinoid that clears comedones over 8–12 weeks</span></div>
+          <div class="prod hide"><div class="bottle" style="background:rgba(255,212,121,.1)"><div style="background:#ffd479"></div></div><span class="step">AM/PM · HYDRATE</span><span class="nm">Non-comedogenic gel moisturizer</span><span class="why">Ceramides + niacinamide calm redness</span></div>
+          <div class="prod hide"><div class="bottle" style="background:rgba(255,179,138,.1)"><div style="background:#ffb38a"></div></div><span class="step">AM · PROTECT</span><span class="nm">Oil-free SPF 30+</span><span class="why">Retinoids increase sun sensitivity</span></div>
+        </div>
+        <div class="foot"><span class="chip g">ResNet-18 · 5-fold CV</span><span class="chip">73.6% acc · 0.717 macro-F1</span><span class="chip">ACNE04</span><span class="chip w" style="margin-left:auto">routine builder · beta</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+run(async () => {
+  await titleCard("DermaScan", "Acne severity grading → personalised routine");
+  await click("#go");
+  $("#go").innerHTML = '<span class="spin" style="border-top-color:#0b0d12"></span> Analyzing…';
+  $("#scan").classList.add("go");
+  await sleep(3300);
+  for (const b of $$(".box")) { b.classList.add("on"); await sleep(140); }
+  $("#go").textContent = "✓ Analysis complete";
+  show("#g"); await sleep(200);
+  $$("#g .bar-fill").forEach((b) => (b.style.width = b.dataset.w + "%"));
+  await sleep(900); show("#c"); await sleep(900);
+  show("#r"); await sleep(300); await showAll("#r .prod", 350);
+  await moveTo($$(".prod")[1]); await sleep(2200);
+});
+</script>
+</body></html>

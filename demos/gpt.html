@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.body { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; padding: 16px; }
+.term { grid-row: span 2; padding: 18px; font: 13px/1.7 var(--mono); background: #0a0c10; overflow: hidden; }
+.term .p { color: var(--accent); }
+.term .d { color: var(--muted); }
+.term .y { color: var(--yellow); }
+.card { padding: 16px; display: flex; flex-direction: column; }
+.card h3 { margin: 0 0 8px; font: 600 11px var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; display: flex; justify-content: space-between; }
+svg { flex: 1; width: 100%; }
+.attn { display: grid; grid-template-columns: 54px 1fr; gap: 6px; flex: 1; }
+.attn .ylab, .attn .xlab { font: 11px var(--mono); color: var(--muted); }
+.attn .ylab { display: grid; grid-template-rows: repeat(8, 1fr); align-items: center; text-align: right; }
+.grid { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 3px; }
+.grid div { border-radius: 3px; background: rgba(138,180,255,0); transition: background .5s; }
+.sample { color: var(--fg); white-space: pre-wrap; }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><i></i><i></i><i></i><div class="url">~/neetcode-gpt · zsh</div><span class="brand">GPT from scratch</span></div>
+  <div class="body">
+    <div class="panel term" id="term"></div>
+    <div class="panel card"><h3>Training loss <span id="step">step 0</span></h3>
+      <svg viewBox="0 0 520 220" preserveAspectRatio="none">
+        <g stroke="rgba(255,255,255,.06)"><line x1="0" y1="55" x2="520" y2="55"/><line x1="0" y1="110" x2="520" y2="110"/><line x1="0" y1="165" x2="520" y2="165"/></g>
+        <polyline id="val" fill="none" stroke="#8ab4ff" stroke-width="2" stroke-dasharray="5 4"/>
+        <polyline id="loss" fill="none" stroke="#7cf0b4" stroke-width="2.5"/>
+      </svg>
+      <div style="display:flex;gap:14px;font:11px var(--mono);color:var(--muted);margin-top:6px"><span style="color:var(--accent)">— train</span><span style="color:var(--blue)">- - val</span></div>
+    </div>
+    <div class="panel card"><h3>Self-attention · head 3, layer 2 <span>causal mask</span></h3>
+      <div class="attn"><div class="ylab"><span>T</span><span>o</span><span>␣</span><span>b</span><span>e</span><span>,</span><span>␣</span><span>o</span></div><div class="grid" id="grid"></div></div>
+    </div>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+const term = $("#term");
+const line = (html) => { const d = document.createElement("div"); d.innerHTML = html; term.append(d); return d; };
+// attention grid (causal)
+const grid = $("#grid"); const cells = [];
+for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const c = document.createElement("div"); grid.append(c); cells.push([i, j, c]); }
+// loss curve
+const N = 120, pts = [], vpts = [];
+for (let i = 0; i <= N; i++) { const x = i / N * 520; const l = 1.5 + 2.7 * Math.exp(-i / 18) + .06 * Math.sin(i * 1.7) * Math.exp(-i / 60);
+  pts.push(`${x},${220 - (l / 4.4) * 200}`); vpts.push(`${x},${220 - ((l + .08 + .1 * i / N) / 4.4) * 200}`); }
+run(async () => {
+  await titleCard("GPT, from scratch", "attention → transformer block → GPT · pure PyTorch");
+  const c = line('<span class="p">❯</span> '); await type(c, "python train.py --layers 4 --heads 4 --d-model 128", 38);
+  line('<span class="d">model: GPT(4 × TransformerBlock(MultiHeadAttention(4), FFN))</span>');
+  line('<span class="d">data: character-level text corpus · ctx 64</span>');
+  for (let k = 0; k <= N; k += 3) {
+    $("#loss").setAttribute("points", pts.slice(0, k + 1).join(" "));
+    $("#val").setAttribute("points", vpts.slice(0, k + 1).join(" "));
+    $("#step").textContent = "step " + k * 25;
+    if (k % 30 === 0) line(`<span class="d">step ${String(k * 25).padStart(4)} │</span> loss <span class="y">${(1.5 + 2.7 * Math.exp(-k / 18)).toFixed(3)}</span>`);
+    await sleep(45);
+  }
+  line('<span class="d">✓ saved checkpoints/gpt.pt</span>');
+  for (const [i, j, el] of cells) if (j <= i) { const w = j === i ? .5 : Math.random() * (j === i - 1 ? .9 : .5); el.style.background = `rgba(138,180,255,${w.toFixed(2)})`; }
+  else el.style.background = "rgba(255,255,255,.03)";
+  await sleep(600);
+  const g = line('<span class="p">❯</span> '); await type(g, 'python generate.py --prompt "ROMEO:" --tokens 220', 38);
+  const s = line('<span class="sample"></span>').firstChild;
+  const text = "ROMEO:\nWhat say thou, the lord of mine own heart?\nI will not stay the night upon this ground,\nFor she is fair, and therefore will I speak.\n\nJULIET:\nAy, gentle sir, what news?";
+  for (const ch of text) { s.textContent += ch; await sleep(22); }
+  await sleep(2200);
+});
+</script>
+</body></html>

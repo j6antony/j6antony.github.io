@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.side { width: 270px; border-right: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 10px; background: #0d1015; }
+.lbl { font: 500 11px var(--mono); letter-spacing: .08em; color: var(--muted); margin-top: 8px; }
+.file { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; }
+.file .ic { width: 26px; height: 30px; border-radius: 4px; background: #2a3140; display: grid; place-items: center; font: 600 8px var(--mono); color: var(--warm); }
+.file .st { margin-left: auto; font: 11px var(--mono); color: var(--accent); }
+.user { margin-top: auto; padding: 12px; border-radius: 12px; border: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+.av { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--blue)); }
+.main { flex: 1; display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
+.chat { padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+.thread { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+.msg-u { align-self: flex-end; max-width: 75%; background: #1d2330; border: 1px solid var(--line); padding: 12px 16px; border-radius: 14px 14px 4px 14px; }
+.ans { padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); line-height: 1.65; }
+.src { display: flex; gap: 8px; flex-wrap: wrap; }
+.src a { font: 500 11px var(--mono); padding: 6px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); color: var(--fg); }
+.src a b { color: var(--warm); margin-right: 4px; }
+.trace { border-left: 1px solid var(--line); padding: 20px; background: #0d1015; display: flex; flex-direction: column; gap: 10px; }
+.step { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; }
+.step .h { display: flex; align-items: center; gap: 8px; font: 600 12px var(--mono); }
+.step .d { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.step .k { width: 18px; height: 18px; border-radius: 6px; display: grid; place-items: center; font-size: 10px; background: rgba(138,180,255,.15); color: var(--blue); }
+.score { display: flex; gap: 6px; align-items: center; margin-top: 6px; font: 11px var(--mono); color: var(--muted); }
+.score .bar-track { flex: 1; height: 6px; }
+.input .t { flex: 1; }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><i></i><i></i><i></i><div class="url">localhost:5173/workspace/acme</div><span class="brand">Knowledge Agent</span></div>
+  <div class="body">
+    <aside class="side">
+      <div class="lbl">KNOWLEDGE BASE · 4 FILES</div>
+      <div class="file"><span class="ic">PDF</span>Travel_Policy_2026.pdf<span class="st">✓</span></div>
+      <div class="file"><span class="ic">PDF</span>Expense_Handbook.pdf<span class="st">✓</span></div>
+      <div class="file"><span class="ic">PDF</span>Q3_Finance_Memo.pdf<span class="st">✓</span></div>
+      <div class="file hide" id="newf"><span class="ic">PDF</span>Per_Diem_Rates.pdf<span class="st" id="nst"><span class="spin"></span></span></div>
+      <div class="lbl">ACCESS</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip g">role: analyst</span><span class="chip">filter: finance/*</span></div>
+      <div class="user"><div class="av"></div><div><div style="font-size:13px;font-weight:600">Sam Rivera</div><div class="muted mono" style="font-size:11px">JWT · Supabase</div></div></div>
+    </aside>
+    <div class="main">
+      <section class="chat">
+        <div class="thread">
+          <div class="msg-u hide" id="q"></div>
+          <div class="ans hide" id="ans"></div>
+          <div class="src hide" id="src">
+            <a><b>[1]</b>Travel_Policy_2026.pdf · p.4</a>
+            <a><b>[2]</b>Per_Diem_Rates.pdf · table 2</a>
+            <a><b>[3]</b>web · public per-diem directive</a>
+          </div>
+        </div>
+        <div class="input"><span class="muted">›</span><span class="t" id="inp"></span><button class="btn" id="send">Send</button></div>
+      </section>
+      <aside class="trace">
+        <div class="lbl" style="margin-top:0">AGENT TRACE</div>
+        <div class="step hide" id="s1"><div class="h"><span class="k">1</span>rewrite_query</div><div class="d">"Toronto per diem meals lodging limit 2026"</div></div>
+        <div class="step hide" id="s2"><div class="h"><span class="k">2</span>search_internal <span class="chip" style="margin-left:auto">top-k 5</span></div>
+          <div class="score">policy p.4<div class="bar-track"><div class="bar-fill" id="b1"></div></div>0.86</div>
+          <div class="score">per diem t.2<div class="bar-track"><div class="bar-fill" id="b2"></div></div>0.81</div>
+          <div class="score">memo p.1<div class="bar-track"><div class="bar-fill" id="b3" style="background:var(--muted)"></div></div>0.32</div></div>
+        <div class="step hide" id="s3"><div class="h"><span class="k">3</span>web_search <span class="chip w" style="margin-left:auto">fallback</span></div><div class="d">Internal docs don't cover the federal rate → checked a public source</div></div>
+        <div class="step hide" id="s4"><div class="h"><span class="k" style="background:rgba(124,240,180,.15);color:var(--accent)">✓</span>guardrails</div><div class="d">No prompt injection in retrieved text · 3 sources permitted for role</div></div>
+        <div class="step hide" id="s5"><div class="h"><span class="k">M</span>memory.save</div><div class="d">user prefers CAD, Toronto office</div></div>
+      </aside>
+    </div>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+run(async () => {
+  await titleCard("Agentic RAG", "Ask your company's documents anything · with sources");
+  show("#newf"); await sleep(1200); $("#nst").textContent = "✓";
+  await moveTo("#inp");
+  await type($("#inp"), "What's our meal + hotel limit for a 2-day Toronto trip, and how does it compare to the federal rate?", 40);
+  await click("#send");
+  $("#q").textContent = $("#inp").textContent; $("#inp").textContent = ""; show("#q");
+  await sleep(500); show("#s1"); await sleep(700); show("#s2");
+  await sleep(200); $("#b1").style.width = "86%"; $("#b2").style.width = "81%"; $("#b3").style.width = "32%";
+  await sleep(1100); show("#s3"); await sleep(900); show("#s4"); await sleep(500);
+  show("#ans");
+  await streamWords($("#ans"),
+    `For a 2-day Toronto trip you can expense up to <b>$95/day for meals</b> and <b>$240/night for lodging</b>, so <b>$430</b> total for 1 night. <span class="chip">[1][2]</span> ` +
+    `That's a little above the public per-diem rate for Ontario, so you're covered if you follow the federal rate. <span class="chip">[3]</span> ` +
+    `Keep itemized receipts for anything over $25. <span class="chip">[1]</span>`, 24);
+  show("#src"); await sleep(400); show("#s5");
+  await sleep(1800);
+});
+</script>
+</body></html>

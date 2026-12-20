@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.body { padding: 26px; gap: 28px; display: grid; grid-template-columns: 360px 1fr; align-items: start; }
+.phone { width: 360px; height: 680px; border-radius: 44px; border: 10px solid #1b1e26; background: #fff; overflow: hidden; display: flex; flex-direction: column; color: #111; box-shadow: 0 30px 60px -20px #000; }
+.ph-top { padding: 14px 16px 10px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #eee; }
+.ph-av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #2f9e66, #7cd4a8); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+.ph-top b { font-size: 14px; display: block; }
+.ph-top span { font-size: 11px; color: #2f9e66; }
+.msgs { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; justify-content: flex-end; background: #fafafa; }
+.m { max-width: 78%; padding: 9px 13px; border-radius: 18px; font-size: 13.5px; line-height: 1.4; }
+.m.c { align-self: flex-end; background: #0a84ff; color: #fff; border-bottom-right-radius: 5px; }
+.m.b { align-self: flex-start; background: #e9e9ee; border-bottom-left-radius: 5px; }
+.typing { align-self: flex-start; background: #e9e9ee; padding: 11px 14px; border-radius: 18px; display: flex; gap: 4px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: #999; animation: bo 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes bo { 50% { transform: translateY(-4px); background: #666; } }
+.ph-in { margin: 10px 12px 16px; height: 38px; border-radius: 19px; background: #f0f0f3; padding: 0 14px; display: flex; align-items: center; font-size: 13px; color: #888; }
+.ops { display: flex; flex-direction: column; gap: 14px; }
+.card { padding: 16px 18px; }
+.card h3 { margin: 0 0 10px; font: 600 11px var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; display: flex; justify-content: space-between; }
+table { width: 100%; border-collapse: collapse; font: 12.5px var(--mono); }
+td, th { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; transition: background .4s; }
+th { color: var(--muted); font-weight: 500; }
+tr.hl td { background: rgba(124,240,180,.12); }
+.log { font: 12px/1.8 var(--mono); color: var(--muted); min-height: 130px; }
+.log div { opacity: 0; transition: opacity .3s; } .log div.on { opacity: 1; }
+.log b { color: var(--accent); font-weight: 500; } .log em { color: var(--blue); font-style: normal; }
+.toast { position: absolute; right: 50px; bottom: 50px; padding: 14px 18px; border-radius: 14px; background: #1a1f2a; border: 1px solid rgba(255,179,138,.4); display: flex; gap: 12px; align-items: center; box-shadow: 0 20px 40px -10px #000; }
+.toast .ic { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,179,138,.15); display: grid; place-items: center; color: var(--warm); font-weight: 700; }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><i></i><i></i><i></i><div class="url">localhost:8000/admin</div><span class="brand">Shop Auto-Reply · ops</span></div>
+  <div class="body">
+    <div class="phone">
+      <div class="ph-top"><div class="ph-av">AJ</div><div><b>AJ Aquatics</b><span>● Typically replies instantly</span></div></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="ph-in">Aa</div>
+    </div>
+    <div class="ops">
+      <div class="panel card">
+        <h3>Live inventory · Google Sheets <span id="cache">cache: warm · 7 min TTL</span></h3>
+        <table>
+          <tr><th>plant</th><th>size</th><th>price</th><th>stock</th></tr>
+          <tr><td>Anubias nana</td><td>pot</td><td>$9</td><td>14</td></tr>
+          <tr id="r1"><td>Java fern</td><td>rhizome</td><td>$8</td><td>11</td></tr>
+          <tr><td>Monte Carlo</td><td>tissue cup</td><td>$7</td><td>0</td></tr>
+          <tr id="r2"><td>Rotala rotundifolia</td><td>5 stems</td><td>$6</td><td>23</td></tr>
+        </table>
+      </div>
+      <div class="panel card">
+        <h3>Webhook log <span>FastAPI · /webhook</span></h3>
+        <div class="log" id="log">
+          <div>POST /webhook · <b>sig ✓ HMAC-SHA256</b> · 200 OK in 38 ms</div>
+          <div>memory: loaded 10 msgs for sender 74…21 (SQLite WAL)</div>
+          <div><em>gemini-2.5-flash</em> · cached prefix 4.1k tok · json {handoff:false}</div>
+          <div>POST /webhook · <b>sig ✓</b> · 200 OK in 31 ms</div>
+          <div><em>gemini-2.5-flash</em> · json {<span style="color:var(--warm)">handoff:true</span>, reason:"pickup time"}</div>
+          <div>bot paused for sender · owner notified</div>
+        </div>
+      </div>
+    </div>
+    <div class="toast hide" id="toast"><div class="ic">!</div><div><div style="font-weight:600;font-size:14px">Owner handoff</div><div class="muted" style="font-size:12px">Customer wants same-day pickup · bot paused</div></div></div>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+const box = $("#msgs"), logs = $$("#log div");
+const add = (cls, text) => { const d = document.createElement("div"); d.className = "m " + cls; d.textContent = text; box.append(d); return d; };
+async function botSay(text) {
+  const t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<i></i><i></i><i></i>"; box.append(t);
+  await sleep(1300); t.remove(); add("b", text);
+}
+run(async () => {
+  await titleCard("Plant-shop Messenger bot", "24/7 replies in the owner's voice · live inventory · human handoff");
+  add("c", "hi! do you have java fern? how much for 3"); await sleep(400);
+  show(logs[0]); await sleep(400); show(logs[1]); $("#r1").classList.add("hl"); await sleep(500); show(logs[2]);
+  await botSay("Hey! Yes, we've got 11 java ferns in right now 🌿 They're $8 each, so $24 for 3. Want me to set some aside?");
+  await sleep(900);
+  add("c", "yes pls! also some rotala. can I pick up today after 6?"); $("#r1").classList.remove("hl"); $("#r2").classList.add("hl");
+  await sleep(500); show(logs[3]); await sleep(500); show(logs[4]);
+  await botSay("Rotala's in stock too (5 stems for $6). For same-day pickup times I'll get the owner to confirm, one sec!");
+  show(logs[5]); await sleep(300); show("#toast");
+  await sleep(2600);
+});
+</script>
+</body></html>

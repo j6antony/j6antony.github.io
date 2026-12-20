@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.body { padding: 18px; gap: 16px; display: grid; grid-template-columns: 1fr 380px; }
+.left { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.right { display: flex; flex-direction: column; gap: 14px; }
+.hdr { display: flex; align-items: center; gap: 10px; }
+.hdr h2 { margin: 0; font: 600 17px var(--sans); }
+.court-wrap { position: relative; padding: 14px; display: grid; grid-template-columns: 1fr 190px; gap: 14px; }
+svg.court { width: 100%; height: 420px; border-radius: 10px; background: #0f3b2e; }
+.kpis { display: flex; flex-direction: column; gap: 10px; }
+.kpi { padding: 10px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+.kpi b { display: block; font: 400 26px/1.1 var(--serif); }
+.kpi > span { font: 11px var(--mono); color: var(--muted); }
+.kpi b span { font: inherit; }
+.wave { padding: 12px 14px; }
+.wave canvas { width: 100%; height: 70px; display: block; }
+.card { padding: 16px; }
+.card h3 { margin: 0 0 10px; font: 600 12px var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; display: flex; justify-content: space-between; }
+table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+td, th { padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+td:first-child, th:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+tr.best td { color: var(--accent); }
+.bk { display: grid; grid-template-columns: 110px 1fr 52px; align-items: center; gap: 8px; font: 12px var(--mono); margin: 6px 0; }
+.big { font: 400 40px/1 var(--serif); }
+.legend { display: flex; gap: 14px; font: 11px var(--mono); color: var(--muted); }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><i></i><i></i><i></i><div class="url">localhost:8501/shuttle/match/bwf_5274__1572562</div><span class="brand">Shuttle · BWF Analytics</span></div>
+  <div class="body">
+    <div class="left">
+      <div class="hdr">
+        <h2>Syed Modi India International 2026 · SF</h2>
+        <span class="chip b">Super 300</span><span class="chip g" id="live"><span class="spin"></span> tracking</span>
+        <span class="chip" style="margin-left:auto">YOLO · MPS</span>
+      </div>
+      <div class="panel court-wrap">
+        <svg class="court" id="court" viewBox="0 0 610 340">
+          <g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2">
+            <rect x="20" y="20" width="570" height="300"/>
+            <line x1="20" y1="42" x2="590" y2="42"/><line x1="20" y1="298" x2="590" y2="298"/>
+            <line x1="56" y1="20" x2="56" y2="320"/><line x1="554" y1="20" x2="554" y2="320"/>
+            <line x1="215" y1="20" x2="215" y2="320"/><line x1="395" y1="20" x2="395" y2="320"/>
+            <line x1="20" y1="170" x2="215" y2="170"/><line x1="395" y1="170" x2="590" y2="170"/>
+          </g>
+          <line x1="305" y1="10" x2="305" y2="330" stroke="#fff" stroke-width="4" stroke-dasharray="2 4"/>
+          <g id="heat"></g>
+          <polyline id="t1" fill="none" stroke="#7cf0b4" stroke-width="2" stroke-opacity=".7"/>
+          <polyline id="t2" fill="none" stroke="#8ab4ff" stroke-width="2" stroke-opacity=".7"/>
+          <g id="hits"></g>
+          <g id="p1"><circle r="16" fill="rgba(124,240,180,.25)"/><circle r="8" fill="#7cf0b4"/><text y="-22" text-anchor="middle" fill="#7cf0b4" font-family="JetBrains Mono" font-size="11">P1 near</text></g>
+          <g id="p2"><circle r="16" fill="rgba(138,180,255,.25)"/><circle r="8" fill="#8ab4ff"/><text y="-22" text-anchor="middle" fill="#8ab4ff" font-family="JetBrains Mono" font-size="11">P2 far</text></g>
+        </svg>
+        <div class="kpis">
+          <div class="kpi"><b id="k-r">0</b><span>rallies detected</span></div>
+          <div class="kpi"><b id="k-h">0</b><span>shuttle hits (audio)</span></div>
+          <div class="kpi"><b><span id="k-d1">0</span><span class="muted" style="font-size:18px"> / </span><span id="k-d2">0</span></b><span>metres covered P1 / P2</span></div>
+          <div class="kpi"><b><span id="k-p1">0</span><span class="muted" style="font-size:18px"> / </span><span id="k-p2">0</span></b><span>rally pace m/min</span></div>
+        </div>
+      </div>
+      <div class="panel wave">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="mono muted" style="font-size:11px">AUDIO GATE · shuttle-hit onsets (librosa)</span>
+          <span class="legend"><span><i style="background:#7cf0b4"></i>active rally</span><span><i style="background:#2a3040"></i>skipped</span><span class="mono" style="color:var(--warm)" id="skip">0% skipped</span></span>
+        </div>
+        <canvas id="wave" width="1400" height="140"></canvas>
+      </div>
+    </div>
+    <div class="right">
+      <div class="panel card hide" id="c1">
+        <h3>Walk-forward backtest <span>73 OOS matches</span></h3>
+        <table>
+          <tr><th>model</th><th>log-loss</th><th>brier</th><th>ECE</th></tr>
+          <tr><td>M0 market (de-vigged)</td><td>0.6145</td><td>0.2147</td><td>0.148</td></tr>
+          <tr><td>M2 Elo+form · LightGBM</td><td>0.7066</td><td>0.2541</td><td>0.154</td></tr>
+          <tr class="best"><td>M2 + M0 blend</td><td>0.6453</td><td>0.2276</td><td>0.075</td></tr>
+        </table>
+        <div class="mono muted" style="font-size:11px;margin-top:8px">Blend halves calibration error vs. market · Elo K* = 40 (train-only)</div>
+      </div>
+      <div class="panel card hide" id="c2">
+        <h3>Market audit <span>bookmaker overround</span></h3>
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px"><span class="big" id="vig">0.00%</span><span class="muted mono" style="font-size:12px">avg vig · Super 100</span></div>
+        <div class="bk">1xbet<div class="bar-track"><div class="bar-fill" data-w="8.21"></div></div>8.21%</div>
+        <div class="bk">betway<div class="bar-track"><div class="bar-fill" data-w="8.32"></div></div>8.32%</div>
+        <div class="bk">stake<div class="bar-track"><div class="bar-fill" data-w="9.90" style="background:var(--yellow)"></div></div>9.90%</div>
+        <div class="bk">roobet<div class="bar-track"><div class="bar-fill" data-w="11.06" style="background:var(--warm)"></div></div>11.06%</div>
+      </div>
+      <div class="panel card hide" id="c3" style="display:flex;justify-content:space-between">
+        <div><div class="big" id="m">0</div><div class="mono muted" style="font-size:11px">BWF matches in warehouse</div></div>
+        <div><div class="big">10</div><div class="mono muted" style="font-size:11px">finals/SFs CV-processed</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+// player motion: smooth pseudo-random walk in each half
+function path(cx, cy, rx, ry, seed) {
+  let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const pts = []; let x = cx, y = cy;
+  for (let i = 0; i < 9; i++) { x = cx + (r() - .5) * 2 * rx; y = cy + (r() - .5) * 2 * ry; pts.push([x, y]); }
+  return pts;
+}
+const A = path(150, 170, 100, 110, 7), B = path(460, 170, 100, 110, 42);
+function lerp(pts, t) { const n = pts.length - 1, f = t * n, i = Math.min(n - 1, Math.floor(f)), k = f - i, e = k * k * (3 - 2 * k);
+  return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * e, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * e]; }
+
+// waveform
+const cv = $("#wave"), g = cv.getContext("2d");
+const segs = [[.04,.13],[.2,.27],[.33,.45],[.52,.58],[.66,.78],[.86,.93]];
+function drawWave(prog) {
+  g.clearRect(0, 0, cv.width, cv.height);
+  for (let x = 0; x < cv.width; x += 5) {
+    const u = x / cv.width; const act = segs.some(([a, b]) => u >= a && u <= b);
+    const amp = act ? (20 + 45 * Math.abs(Math.sin(x * .07) * Math.sin(x * .013))) + (Math.sin(x * 1.3) > .93 ? 30 : 0) : 4 + 6 * Math.abs(Math.sin(x * .2));
+    g.fillStyle = u > prog ? "rgba(255,255,255,.08)" : act ? "#7cf0b4" : "#2a3040";
+    g.fillRect(x, 70 - amp / 2, 3, amp);
+  }
+  g.fillStyle = "#fff"; g.fillRect(prog * cv.width, 0, 2, 140);
+}
+
+run(async () => {
+  await titleCard("Shuttle", "BWF badminton analytics · computer vision × market modelling");
+  const T = 7500, t0 = performance.now(), t1 = [], t2 = [];
+  const p1 = $("#p1"), p2 = $("#p2"); let lastHit = 0;
+  countTo($("#k-r"), 127, T); countTo($("#k-h"), 1242, T); countTo($("#k-d1"), 2249, T); countTo($("#k-d2"), 1709, T);
+  countTo($("#k-p1"), 103, T); countTo($("#k-p2"), 78, T); countTo($("#skip"), 65.4, T, 1, "% skipped");
+  await new Promise((res) => {
+    const f = (now) => {
+      const t = Math.min(1, (now - t0) / T);
+      const a = lerp(A, t), b = lerp(B, t);
+      p1.setAttribute("transform", `translate(${a})`); p2.setAttribute("transform", `translate(${b})`);
+      t1.push(a.join(",")); t2.push(b.join(",")); if (t1.length > 28) { t1.shift(); t2.shift(); }
+      $("#t1").setAttribute("points", t1.join(" ")); $("#t2").setAttribute("points", t2.join(" "));
+      if (now - lastHit > 420) { lastHit = now; const src = Math.random() > .5 ? a : b;
+        $("#heat").insertAdjacentHTML("beforeend", `<circle cx="${src[0]}" cy="${src[1]}" r="18" fill="${src === a ? "rgba(124,240,180,.07)" : "rgba(138,180,255,.07)"}"/>`);
+        $("#hits").insertAdjacentHTML("beforeend", `<circle cx="${src[0]}" cy="${src[1]}" r="3" fill="#ffd479"/>`); }
+      drawWave(t);
+      t < 1 ? requestAnimationFrame(f) : res();
+    };
+    requestAnimationFrame(f);
+  });
+  $("#live").innerHTML = "✓ QC pass";
+  show("#c1"); await sleep(700); show("#c2");
+  countTo($("#vig"), 8.97, 1000, 2, "%");
+  $$(".bk .bar-fill").forEach((b) => (b.style.width = (b.dataset.w / 12 * 100) + "%"));
+  await sleep(800); show("#c3"); countTo($("#m"), 2276, 1000);
+  await sleep(2600);
+});
+</script>
+</body></html>

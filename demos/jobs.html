@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.nav { width: 200px; border-right: 1px solid var(--line); padding: 18px 12px; background: #0d1015; display: flex; flex-direction: column; gap: 4px; }
+.nav a { padding: 9px 12px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+.nav a.on { background: var(--panel-2); color: var(--fg); }
+.main { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+.top { display: flex; align-items: center; gap: 12px; }
+.top h2 { margin: 0; font: 600 18px var(--sans); }
+.board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; }
+.col { background: #0e1117; border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.col h4 { margin: 2px 4px 4px; font: 600 11px var(--mono); color: var(--muted); letter-spacing: .06em; display: flex; justify-content: space-between; }
+.job { padding: 11px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; transition: transform .7s cubic-bezier(.45,.05,.2,1), box-shadow .3s; }
+.job b { display: block; font-weight: 600; }
+.job .m { font: 11px var(--mono); color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; }
+.fit { color: var(--accent); }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 560px; background: #10131a; border-left: 1px solid var(--line-hi); padding: 22px; transform: translateX(100%); transition: transform .6s cubic-bezier(.2,.7,.2,1); display: flex; flex-direction: column; gap: 12px; box-shadow: -30px 0 60px -20px #000; }
+.drawer.on { transform: none; }
+.drawer h3 { margin: 0; font-size: 16px; }
+.bl { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 13.5px; line-height: 1.5; transition: border-color .3s, opacity .4s; }
+.bl .ev { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.bl.bad { border-color: rgba(255,123,123,.45); }
+.bl.bad .txt { text-decoration: line-through; text-decoration-color: var(--red); color: var(--muted); }
+.bl.good { border-color: rgba(124,240,180,.35); }
+.sum { display: flex; gap: 8px; margin-top: auto; }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><i></i><i></i><i></i><div class="url">localhost:5173/pipeline</div><span class="brand">JobPilot · beta</span></div>
+  <div class="body">
+    <nav class="nav"><a class="on">Pipeline</a><a>Discover</a><a>Evidence vault</a><a>Résumés</a><a>Scheduler</a></nav>
+    <section class="main">
+      <div class="top"><h2>Winter 2027 co-op search</h2><span class="chip g">42 new matches today</span><span class="chip" style="margin-left:auto">sync · APScheduler 06:00</span></div>
+      <div class="board">
+        <div class="col" id="saved"><h4>SAVED <span>6</span></h4>
+          <div class="job" id="j1"><b>ML Engineer Intern</b><div class="m">Northwind AI <span class="fit">fit 92</span></div></div>
+          <div class="job"><b>Data Science Co-op</b><div class="m">Maple Health <span class="fit">fit 84</span></div></div>
+          <div class="job"><b>Backend Dev (Python)</b><div class="m">Ledgerly <span class="fit">fit 79</span></div></div>
+        </div>
+        <div class="col" id="applied"><h4>APPLIED <span>9</span></h4>
+          <div class="job"><b>AI Platform Intern</b><div class="m">Cobalt Labs <span>Dec 12</span></div></div>
+          <div class="job"><b>MLOps Co-op</b><div class="m">Polar Systems <span>Dec 10</span></div></div>
+        </div>
+        <div class="col"><h4>INTERVIEW <span>2</span></h4>
+          <div class="job"><b>Applied Scientist Intern</b><div class="m">Fernbrook <span>round 2</span></div></div>
+        </div>
+        <div class="col"><h4>OFFER <span>0</span></h4></div>
+      </div>
+      <aside class="drawer" id="drawer">
+        <div style="display:flex;align-items:center;gap:8px"><h3>Tailored résumé · ML Engineer Intern</h3><span class="chip g" style="margin-left:auto">fit 92</span></div>
+        <div class="muted" style="font-size:12px">Every bullet must cite evidence from your vault. Unsupported claims are blocked.</div>
+        <div class="bl hide" id="b1"><div class="txt">Fine-tuned Qwen3-14B with QLoRA (rank-32) across 18 healthcare billing tasks</div><div class="ev"><span class="chip b">EV-014 offer + repo</span><span class="chip b">EV-022 training log</span><span class="chip g hide">✓ verified</span></div></div>
+        <div class="bl hide" id="b2"><div class="txt">Built a 1,068-case hallucination benchmark gating adapter promotion</div><div class="ev"><span class="chip b">EV-031 benchmark README</span><span class="chip g hide">✓ verified</span></div></div>
+        <div class="bl hide" id="b3"><div class="txt">Reduced inference latency by 80% across production traffic</div><div class="ev"><span class="chip r hide">✕ no evidence: removed</span></div></div>
+        <div class="bl hide" id="b4"><div class="txt">Secured a RAG platform with Supabase JWT auth and permission-aware retrieval</div><div class="ev"><span class="chip b">EV-009 RAG-POC repo</span><span class="chip g hide">✓ verified</span></div></div>
+        <div class="sum hide" id="sum"><span class="chip g">3 verified</span><span class="chip r">1 blocked</span><span class="chip">pytest · 100+ passing</span><button class="btn" style="margin-left:auto">Export PDF</button></div>
+      </aside>
+    </section>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+run(async () => {
+  await titleCard("JobPilot", "Job tracking + evidence-linked résumé generation");
+  const j = $("#j1"), a = $("#applied");
+  await moveTo(j);
+  const r1 = j.getBoundingClientRect(), r2 = a.getBoundingClientRect();
+  j.style.boxShadow = "0 20px 40px -10px #000"; j.style.zIndex = 5; j.style.position = "relative";
+  j.style.transform = `translate(${r2.left - r1.left}px, ${r2.top + 34 - r1.top}px) rotate(-2deg)`;
+  cursor.style.left = r2.left + r2.width / 2 + "px"; cursor.style.top = r2.top + 60 + "px";
+  await sleep(800);
+  j.style.transition = "none"; j.style.transform = ""; j.style.boxShadow = "";
+  a.insertBefore(j, a.children[1]); $("#applied h4 span").textContent = "10"; $("#saved h4 span").textContent = "5";
+  j.querySelector(".m span").textContent = "today"; j.querySelector(".m span").className = "";
+  await sleep(500); await click(j);
+  show("#drawer"); await sleep(700);
+  for (const id of ["#b1", "#b2", "#b3", "#b4"]) {
+    show(id); await sleep(550);
+    const b = $(id), chip = b.querySelector(".chip.g, .chip.r");
+    chip.classList.add("on"); b.classList.add(chip.classList.contains("r") ? "bad" : "good");
+    if (chip.classList.contains("r")) await sleep(500);
+    await sleep(350);
+  }
+  show("#sum"); await sleep(2400);
+});
+</script>
+</body></html>

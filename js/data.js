@@ -1,0 +1,197 @@
+// All site content lives here. Edit this file to update projects and skills.
+const GH = "https://github.com/j6antony/";
+
+window.PROJECTS = [
+  {
+    slug: "revora",
+    name: "Revora",
+    summary: "Fine-tuned Qwen3 LLM for healthcare billing: answers claim questions with citations.",
+    period: "Fall 2026 – Present",
+    role: "Product Development Intern",
+    problem: "Medical billing teams spend hours reading claims, denial letters and EOBs to work out why a claim was rejected and how to fix it. General-purpose LLMs make up codes and policy details, which is unacceptable in this domain.",
+    results: ["Covers 18 revenue-cycle tasks: medical coding, claim scrubbing, denial analysis and field extraction", "Adapter promotion gated by a multi-task benchmark plus a 1,068-case hallucination stress test", "Shipped as a FastAPI document-chat app with OCR ingestion, specialist routing and citation guards"],
+    next: "Consolidating specialists into a single 14B adapter and expanding the held-out evaluation set.",
+    title: "Revora: a healthcare-billing language model",
+    status: { label: "Aidas Technologies · Internship", kind: "live" },
+    pitch:
+      "A domain-tuned LLM that reads insurance claims, denial letters, and EOBs, then answers billing questions with citations back to the source document.",
+    points: [
+      "Four QLoRA task specialists on Qwen3-8B, consolidated into one rank-32 Qwen3-14B adapter trained with DDP on Kaggle GPUs",
+      "Self-instruct distillation loop: a teacher model generates scenarios, answers are schema- and evidence-validated before training",
+      "Questions are routed to the right specialist, and a citation guard blocks answers that aren't grounded in the document",
+    ],
+    metrics: [
+      { v: "18", k: "RCM tasks" },
+      { v: "1,068", k: "hallucination test cases" },
+      { v: "14B", k: "params, 4-bit" },
+    ],
+    stack: ["PyTorch", "Transformers", "PEFT / QLoRA", "TRL", "Unsloth", "FastAPI", "Supabase", "Tesseract OCR"],
+    links: [],
+  },
+  {
+    slug: "rag",
+    name: "Agentic RAG",
+    summary: "Multi-user document Q&A agent with Pinecone retrieval, web fallback and RBAC.",
+    period: "Sep 2026 – Oct 2026",
+    role: "Solo project",
+    problem: "Company knowledge is spread across PDFs that nobody reads. Basic RAG demos answer from the wrong documents, ignore who is allowed to see what, and fall over on scanned files.",
+    results: ["Agent picks between internal search, query rewriting, web fallback, memory and delegation", "Retrieval filtered by user role, so people only get answers from documents they can access", "Guardrails screen retrieved text for prompt injection before it reaches the model"],
+    next: "",
+    title: "Agentic RAG & Knowledge Platform",
+    status: { label: "Completed · Oct 2026", kind: "live" },
+    pitch:
+      "Upload a company's PDFs and ask questions in plain English. An agent decides whether to search internal docs, rewrite the query, or fall back to the web, and every answer cites its sources.",
+    points: [
+      "PDF parsing + OCR, structure-aware chunking, and semantic retrieval over a Pinecone index",
+      "Gemini function-calling agent with query rewriting, web fallback, persistent memory, and delegation",
+      "Multi-user with Supabase JWT auth, role-based access, permission-aware retrieval filters, and prompt-injection guardrails",
+    ],
+    metrics: [
+      { v: "RBAC", k: "permission-aware retrieval" },
+      { v: "5", k: "agent tools" },
+    ],
+    stack: ["Python", "FastAPI", "React", "Pinecone", "Gemini API", "Supabase Auth"],
+    links: [{ label: "GitHub", href: GH + "RAG-POC" }],
+  },
+  {
+    slug: "badminton",
+    name: "Shuttle",
+    summary: "Badminton match modelling from Elo, market prices and computer-vision tracking.",
+    period: "2026 – Present",
+    role: "Solo research project",
+    problem: "Badminton is thinly covered by data providers, so there's no clean dataset of matches, prices or player movement. I wanted to see whether movement data extracted from match video could add signal beyond the betting market.",
+    results: ["Built a 2,276-match BWF Men's Singles warehouse with timestamped odds and no lookahead leakage", "Walk-forward backtest over 73 out-of-sample matches: the blended model halves calibration error vs. the market (ECE 0.075 vs 0.148)", "CV pilot on 10 finals/semi-finals: player tracking, court homography, and audio gating that skips about 67% of dead video"],
+    next: "Phase 2: feeding the CV workload features (distance, rally pace, tempo) into the match model.",
+    title: "Shuttle: badminton match analytics with computer vision",
+    status: { label: "Active research · Phase 1", kind: "wip" },
+    pitch:
+      "A quantitative model for BWF Men's Singles that combines Elo ratings, market prices, and player-movement data from match video, evaluated with a strict walk-forward backtest.",
+    points: [
+      "Scrapers and a SQLite warehouse for 2,276 BWF matches with timestamped, leakage-safe odds snapshots",
+      "Elo + LightGBM / logistic-regression models blended with a de-vigged market baseline, scored on log-loss, Brier, and calibration",
+      "CV pipeline: YOLO player tracking, court homography, and audio shuttle-hit detection that skips 67% of dead video",
+    ],
+    metrics: [
+      { v: "2,276", k: "matches" },
+      { v: "2×", k: "lower calibration error than the market (ECE 0.075 vs 0.148)" },
+      { v: "67%", k: "video skipped by audio gating" },
+    ],
+    stack: ["Python", "Ultralytics YOLO", "OpenCV", "librosa", "LightGBM", "scikit-learn", "pandas", "SQLite"],
+    links: [],
+  },
+  {
+    slug: "acne",
+    name: "DermaScan",
+    summary: "ResNet-18 acne severity grader that suggests a skincare routine.",
+    period: "Aug 2026 – Present",
+    role: "Solo project",
+    problem: "People with acne struggle to judge how severe it is and which over-the-counter ingredients actually help. I wanted a quick, consistent severity read from a photo, with an evidence-based routine attached.",
+    results: ["Fine-tuned ResNet-18 on ACNE04: 73.6% mean accuracy and 0.717 macro-F1 over 5-fold cross-validation", "Handled class imbalance with inverse-frequency weighted loss, stratified splits and early stopping on macro-F1", "Confusion-matrix analysis shows most errors happen between adjacent grades"],
+    next: "In development: concern detection (papules vs. comedones) and the ingredient-level routine builder shown in the demo.",
+    title: "DermaScan: acne severity grading & routine builder",
+    status: { label: "Model done · Routine builder in development", kind: "wip" },
+    pitch:
+      "Snap a photo and get a severity grade (clear to severe), the likely concerns behind it, and a suggested skincare routine built from evidence-backed ingredients. Not medical advice.",
+    points: [
+      "Fine-tuned an ImageNet-pretrained ResNet-18 to grade images into four severity levels on the ACNE04 dataset",
+      "Handled class imbalance with inverse-frequency weighted loss, stratified splits, augmentation, and early stopping on macro F1",
+      "Severity and concern labels map to a routine of ingredient-level product suggestions (cleanser → treatment → moisturizer → SPF)",
+    ],
+    metrics: [
+      { v: "73.6%", k: "5-fold accuracy" },
+      { v: "0.717", k: "macro F1" },
+      { v: "4", k: "severity grades" },
+    ],
+    stack: ["PyTorch", "torchvision", "ResNet-18", "scikit-learn", "pandas", "FastAPI"],
+    links: [],
+  },
+  {
+    slug: "jobs",
+    name: "JobPilot",
+    summary: "Job tracker and résumé generator where every claim is tied to evidence.",
+    period: "Dec 2026 – Present",
+    role: "Solo project",
+    problem: "AI résumé tools happily invent accomplishments. I wanted a tool that tailors a résumé to each job but can only use claims backed by something real.",
+    results: ["Knowledge base of evidence records (repos, offer letters, logs); every bullet must cite evidence IDs", "Deterministic claim validation blocks unsupported bullets before export", "FastAPI + SQLAlchemy + Alembic backend with scheduled job discovery, plus a React tracking board, covered by 100+ tests"],
+    next: "In progress: job-fit scoring and the discovery feed.",
+    title: "Evidence-linked job discovery & résumé engine",
+    status: { label: "In progress · Dec 2026", kind: "wip" },
+    pitch:
+      "A job-search copilot that tracks applications and writes tailored résumés, where every bullet is tied to an evidence record and checked so nothing gets overstated.",
+    points: [
+      "Candidate knowledge base: each résumé bullet binds to evidence IDs and claims are validated deterministically",
+      "FastAPI + SQLAlchemy + Alembic backend with APScheduler jobs, plus a React tracking dashboard",
+      "Over 100 automated tests",
+    ],
+    metrics: [
+      { v: "100+", k: "automated tests" },
+      { v: "0", k: "unsupported claims allowed" },
+    ],
+    stack: ["Python", "TypeScript", "FastAPI", "SQLAlchemy", "Alembic", "APScheduler", "React", "pytest"],
+    links: [],
+  },
+  {
+    slug: "aquatic",
+    name: "Plant-shop bot",
+    summary: "24/7 Facebook Messenger sales assistant with live inventory and human handoff.",
+    period: "2026",
+    role: "Freelance build for a local shop",
+    problem: "A small aquatic-plant shop was missing sales because Messenger enquiries came in at all hours and the owner couldn't reply quickly.",
+    results: ["Replies in the owner's voice using live stock and prices from Google Sheets", "Detects when a human is needed (pickup times, complaints), pauses itself and alerts the owner", "Verified webhook with HMAC signatures, fast acks and background processing, packaged with Docker for Render/Railway"],
+    next: "",
+    title: "24/7 Messenger sales bot for a plant shop",
+    status: { label: "Deployed-ready · Render / Railway", kind: "live" },
+    pitch:
+      "Answers Facebook Messenger customers in the shop owner's voice, using live inventory from Google Sheets, and hands off to the owner when a human is needed.",
+    points: [
+      "FastAPI webhook with HMAC-SHA256 signature checks, fast acks, background processing, and typing indicators",
+      "Gemini 2.5 Flash with prompt caching and structured JSON output for clean handoff detection",
+      "Live Google Sheets inventory (cached 7 min) and SQLite conversation memory",
+    ],
+    metrics: [
+      { v: "24/7", k: "auto-replies" },
+      { v: "7 min", k: "inventory cache TTL" },
+    ],
+    stack: ["FastAPI", "Gemini API", "Meta Graph API", "Google Sheets API", "SQLite", "Docker"],
+    links: [],
+  },
+  {
+    slug: "gpt",
+    name: "GPT from scratch",
+    summary: "A working GPT built from my own attention and transformer code.",
+    period: "Aug 2026",
+    role: "Self-study",
+    problem: "I wanted to understand transformers from the ground up rather than only calling them through libraries.",
+    results: ["Implemented self-attention, multi-head attention, transformer blocks and the GPT model myself", "Trained a small character-level model and generated text from it"],
+    next: "",
+    title: "GPT from scratch",
+    status: { label: "Completed · Aug 2026", kind: "live" },
+    pitch:
+      "A working GPT built entirely from my own implementations, from gradient descent up through self-attention, multi-head attention, transformer blocks, and text generation.",
+    points: [
+      "Implemented attention, multi-head attention, transformer blocks, and the GPT model in PyTorch",
+      "Trained a character-level model and sampled from it",
+    ],
+    metrics: [{ v: "From scratch", k: "attention → transformer → GPT" }],
+    stack: ["Python", "PyTorch", "NumPy"],
+    links: [{ label: "GitHub", href: GH + "neetcode-gpt" }],
+  },
+];
+
+window.MORE = [
+  { title: "E-commerce Retention Dashboard", text: "SQL data model plus a Power BI dashboard covering revenue, cohort retention, and churn risk.", stack: ["SQL", "Power BI"], href: GH + "E-commerce-customer-retention-and-revenue-analytics-dashboard" },
+  { title: "AJ Aquatics Storefront", text: "React + FastAPI storefront with catalog, search, accounts, and saved bags. Passwords hashed with scrypt, sessions in HTTP-only cookies.", stack: ["React", "Vite", "FastAPI", "SQLite"], href: GH + "AJ-aquatics" },
+  { title: "Multithreaded TCP Chat", text: "Java Swing desktop chat. Host a server, join by IP, multithreaded socket handling.", stack: ["Java", "Swing", "Sockets"], href: GH + "Chat-System" },
+  { title: "Pathfinding Visualizer", text: "Watch BFS, DFS, Dijkstra, and A* explore a grid step by step.", stack: ["Python", "Pygame"], href: GH + "Pathfinding-visualizer" },
+  { title: "Scheduling Optimizer", text: "Task cards with deadlines and availability, saved to JSON, shown on a calendar.", stack: ["Python", "Pygame"], href: GH + "scheduling-optimizer" },
+];
+
+window.SKILLS = [
+  { group: "Languages", items: ["Python", "TypeScript", "JavaScript", "SQL", "Java", "HTML / CSS", "Bash"] },
+  { group: "LLMs & GenAI", items: ["Hugging Face Transformers", "PEFT · LoRA · QLoRA", "TRL (SFT, DPO)", "Unsloth", "bitsandbytes", "MLX", "RAG", "LLM agents & tool calling", "DSPy", "LightEval", "OpenAI API", "Gemini API", "Prompt caching", "Pinecone"] },
+  { group: "Machine learning", items: ["PyTorch", "scikit-learn", "LightGBM", "torchvision", "Transfer learning", "Cross-validation", "Calibration & evaluation", "Hugging Face Datasets"] },
+  { group: "Computer vision & audio", items: ["OpenCV", "Ultralytics YOLO", "Object tracking", "Homography", "OCR (Tesseract)", "librosa", "Pillow"] },
+  { group: "Data", items: ["pandas", "NumPy", "SciPy", "PostgreSQL", "SQLite", "Supabase", "Power BI", "Web scraping (Playwright, BeautifulSoup)"] },
+  { group: "Backend & product", items: ["FastAPI", "Pydantic", "SQLAlchemy", "SQLModel", "Alembic", "APScheduler", "REST APIs", "JWT auth & RBAC", "React", "Vite", "React Native"] },
+  { group: "Tooling & infra", items: ["Git & GitHub", "Docker", "pytest", "uv", "Kaggle GPUs (DDP)", "Render", "Railway", "Linux / macOS"] },
+];

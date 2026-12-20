@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.side { width: 300px; border-right: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #0d1015; }
+.doc { padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); position: relative; overflow: hidden; }
+.doc .name { font: 500 13px var(--mono); }
+.page { margin-top: 12px; height: 300px; border-radius: 8px; background: #f3f1ea; position: relative; overflow: hidden; padding: 14px; color: #222; font: 10px/1.5 var(--sans); }
+.page h5 { margin: 0 0 6px; font-size: 11px; }
+.page .ln { height: 5px; background: #cfccc2; border-radius: 3px; margin: 6px 0; }
+.page table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 9px; }
+.page td { border-bottom: 1px solid #ddd; padding: 3px 2px; }
+.page tr.hl td { background: rgba(255, 212, 121, .0); transition: background .5s; }
+.page tr.hl.on td { background: rgba(255, 212, 121, .7); }
+.scan { position: absolute; left: 0; right: 0; height: 40px; top: -40px; background: linear-gradient(180deg, transparent, rgba(124,240,180,.45), transparent); }
+.scan.go { animation: scan 1.6s ease-in-out forwards; }
+@keyframes scan { to { top: 320px; } }
+.main { flex: 1; display: flex; flex-direction: column; padding: 24px 32px; gap: 16px; }
+.thread { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+.msg-u { align-self: flex-end; max-width: 70%; background: #1d2330; border: 1px solid var(--line); padding: 12px 16px; border-radius: 14px 14px 4px 14px; }
+.route { display: flex; gap: 8px; align-items: center; }
+.ans { max-width: 88%; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); line-height: 1.65; min-height: 20px; }
+.cite { white-space: nowrap; font: 500 10.5px var(--mono); color: var(--warm); background: rgba(255,179,138,.1); border: 1px solid rgba(255,179,138,.3); padding: 1px 6px; border-radius: 5px; }
+.guard { display: flex; gap: 8px; }
+.input .t { flex: 1; color: var(--fg); }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><i></i><i></i><i></i><div class="url">localhost:8000/chat</div><span class="brand">Revora · Document Chat</span></div>
+  <div class="body">
+    <aside class="side">
+      <div class="muted mono" style="font-size:11px;letter-spacing:.08em">ATTACHED DOCUMENT</div>
+      <div class="doc hide" id="doc">
+        <div class="name">EOB_claim_4471.pdf</div>
+        <div class="muted" style="font-size:12px">Explanation of Benefits · 2 pages · <span id="ocr">uploading…</span></div>
+        <div class="page">
+          <div class="scan" id="scan"></div>
+          <h5>EXPLANATION OF BENEFITS (sample, fictional)</h5>
+          <div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div>
+          <table>
+            <tr><td>Line</td><td>CPT</td><td>Billed</td><td>Paid</td><td>Code</td></tr>
+            <tr><td>1</td><td>99214</td><td>$185</td><td>$132</td><td>—</td></tr>
+            <tr><td>2</td><td>87880</td><td>$42</td><td>$28</td><td>—</td></tr>
+            <tr class="hl" id="hl"><td>3</td><td>96372</td><td>$60</td><td>$0</td><td>CO-16</td></tr>
+          </table>
+          <div class="ln" style="width:90%;margin-top:14px"></div><div class="ln" style="width:70%"></div>
+          <div style="margin-top:8px"><b>Remark N290:</b> missing/incomplete rendering provider identifier.</div>
+          <div class="ln" style="width:85%;margin-top:10px"></div><div class="ln" style="width:50%"></div>
+        </div>
+      </div>
+      <div class="hide" id="meta" style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="chip">OCR · tesseract</span><span class="chip">3 line items</span><span class="chip">1 denial</span>
+      </div>
+    </aside>
+    <section class="main">
+      <div class="thread">
+        <div class="msg-u hide" id="q"></div>
+        <div class="route hide" id="route">
+          <span class="chip b"><span class="spin" id="rs"></span> routing…</span>
+          <span class="chip g hide" id="spec">→ denial-analysis specialist</span>
+          <span class="chip hide" id="model">Qwen3-14B · QLoRA r32</span>
+        </div>
+        <div class="ans hide" id="ans"></div>
+        <div class="guard hide" id="guard">
+          <span class="chip g">✓ citation guard: 3/3 claims grounded</span>
+          <span class="chip g">✓ JSON schema valid</span>
+          <span class="chip">1.8s · streamed</span>
+        </div>
+      </div>
+      <div class="input"><span class="muted">›</span><span class="t" id="inp"></span><button class="btn" id="send">Ask</button></div>
+    </section>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+run(async () => {
+  await titleCard("Revora", "Healthcare billing LLM · document Q&A with citations");
+  await click("#doc"); show("#doc");
+  await sleep(300); $("#scan").classList.add("go"); $("#ocr").textContent = "reading (OCR)…";
+  await sleep(1700); $("#ocr").textContent = "indexed ✓"; show("#meta");
+  await moveTo("#inp");
+  await type($("#inp"), "Why was line 3 denied, and what do we fix before resubmitting?", 34);
+  await click("#send");
+  $("#q").textContent = $("#inp").textContent; $("#inp").textContent = ""; show("#q");
+  await sleep(400); show("#route"); await sleep(900);
+  $("#route .chip").innerHTML = "✓ routed";
+  show("#spec"); await sleep(300); show("#model"); await sleep(500);
+  show("#ans"); show("#hl");
+  await streamWords($("#ans"),
+    `Line 3 (CPT 96372, injection) was denied with <b>CARC CO-16</b>: the claim is missing information needed to adjudicate. <span class="cite">p.1 · line 3</span> ` +
+    `The payer's remark <b>N290</b> says the rendering provider identifier is missing. <span class="cite">p.1 · remarks</span> ` +
+    `<br><br><b>Before resubmitting:</b> add the rendering provider's NPI to box 24J for line 3, check it matches the provider on lines 1–2, and send a corrected claim (frequency code 7), not a new claim. <span class="cite">p.2 · §4</span>`, 26);
+  await sleep(300); show("#guard");
+  await sleep(1800);
+});
+</script>
+</body></html>
